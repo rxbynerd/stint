@@ -251,6 +251,17 @@ func TestCollectColumnOrderIndependence(t *testing.T) {
 	if rec.Dimensions[types.DimResourceID] != strings.ToLower(resourceA) {
 		t.Errorf("resource id lost: %+v", rec.Dimensions)
 	}
+	// Non-USD billing (this subscription bills in GBP) must flag the
+	// cross-currency reconciliation.
+	var warned bool
+	for _, w := range result.Warnings {
+		if strings.Contains(w, "billed in GBP") {
+			warned = true
+		}
+	}
+	if !warned {
+		t.Errorf("missing cross-currency warning: %v", result.Warnings)
+	}
 }
 
 func TestCollectZeroCostRowsWarns(t *testing.T) {

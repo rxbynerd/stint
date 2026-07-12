@@ -291,7 +291,9 @@ func (c *Collector) collectCosts(ctx context.Context, day types.Day) ([]types.Us
 	}
 
 	var records []types.UsageRecord
+	var warnings []string
 	var total float64
+	foreignCurrency := ""
 	for _, row := range resp.Properties.Rows {
 		if costIdx >= len(row) {
 			continue
@@ -304,6 +306,9 @@ func (c *Collector) collectCosts(ctx context.Context, day types.Day) ([]types.Us
 		if currencyIdx >= 0 && currencyIdx < len(row) {
 			if cur, ok := row[currencyIdx].(string); ok && cur != "" {
 				currency = strings.ToUpper(cur)
+				if currency != "USD" {
+					foreignCurrency = currency
+				}
 			}
 		}
 		dims := map[string]string{}
@@ -327,7 +332,16 @@ func (c *Collector) collectCosts(ctx context.Context, day types.Day) ([]types.Us
 		})
 		total += amount
 	}
-	return records, nil, total, nil
+	if foreignCurrency != "" {
+		// Some subscriptions bill in local currency (this one bills in
+		// GBP); the reconciliation delta then compares USD estimates
+		// against a non-USD native total and should be read as
+		// indicative only.
+		warnings = append(warnings, fmt.Sprintf(
+			"native cost is billed in %s; the reconciliation delta compares USD estimates against %s and is indicative only",
+			foreignCurrency, foreignCurrency))
+	}
+	return records, warnings, total, nil
 }
 
 func metadataValue(values []*azquery.MetadataValue, name string) string {
