@@ -7,6 +7,7 @@ import (
 
 	"github.com/rxbynerd/stint/internal/collector"
 	"github.com/rxbynerd/stint/internal/collector/azure"
+	"github.com/rxbynerd/stint/internal/collector/bedrock"
 	"github.com/rxbynerd/stint/internal/collector/openai"
 	"github.com/rxbynerd/stint/internal/config"
 	"github.com/rxbynerd/stint/internal/pricing"
@@ -40,9 +41,41 @@ func builtinRegistry(cfg *config.Config) []Entry {
 		Note:      "organization usage and costs APIs (admin key)",
 	})
 
+	entries = append(entries, bedrockEntry(cfg))
 	entries = append(entries, azureEntry(cfg))
 
 	return entries
+}
+
+// bedrockEntry builds the Bedrock collector, or an unavailable stub
+// when regions are unconfigured or construction fails. Regions are the
+// explicit enable switch: an unconfigured machine never touches the
+// AWS credential chain.
+func bedrockEntry(cfg *config.Config) Entry {
+	entry := Entry{
+		EnvVars: []string{"STINT_BEDROCK_REGIONS", "AWS_PROFILE"},
+		Note:    "CloudWatch token metrics priced by table, reconciled against Cost Explorer",
+	}
+	if len(cfg.BedrockRegions) == 0 {
+		entry.Collector = unavailable{
+			provider: types.ProviderBedrock,
+			reason:   "set STINT_BEDROCK_REGIONS to enable (and authenticate with aws sso login)",
+		}
+		return entry
+	}
+	prices, err := pricing.Load(cfg.PricingFile)
+	if err != nil {
+		entry.Collector = unavailable{provider: types.ProviderBedrock, reason: fmt.Sprintf("pricing table: %v", err)}
+		return entry
+	}
+	c, err := bedrock.NewFromConfig(context.Background(), cfg.BedrockRegions, prices)
+	if err != nil {
+		slog.Warn("bedrock collector unavailable", "err", err)
+		entry.Collector = unavailable{provider: types.ProviderBedrock, reason: err.Error()}
+		return entry
+	}
+	entry.Collector = c
+	return entry
 }
 
 // azureEntry builds the Azure collector, or an unavailable stub when
