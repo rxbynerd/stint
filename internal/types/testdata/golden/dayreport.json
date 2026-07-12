@@ -1,0 +1,95 @@
+{
+  "schema_version": "1",
+  "date": "2026-07-11",
+  "generated_at": "2026-07-12T09:00:00Z",
+  "stint": {
+    "name": "stint",
+    "version": "dev"
+  },
+  "providers": [
+    {
+      "provider": "anthropic",
+      "status": "ok",
+      "records": 2,
+      "collected_at": "2026-07-12T09:00:01Z"
+    },
+    {
+      "provider": "openai",
+      "status": "skipped",
+      "reason": "credential STINT_OPENAI_ADMIN_KEY not set",
+      "records": 0
+    },
+    {
+      "provider": "bedrock",
+      "status": "ok",
+      "records": 2,
+      "warnings": [
+        "no price for model example.unpriced-model-v9 (pricing table 2026-07-01)"
+      ],
+      "collected_at": "2026-07-12T09:00:02Z",
+      "reconciliation": {
+        "estimated_total": 12.34,
+        "native_total": 12.9,
+        "delta_pct": -4.341085
+      }
+    }
+  ],
+  "records": [
+    {
+      "date": "2026-07-11",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "dimensions": {
+        "api_key_id": "apikey_01xyz",
+        "workspace_id": "wrkspc_01abc"
+      },
+      "tokens": {
+        "cache_read": 900000,
+        "cache_write_5m": 30000,
+        "input": 120000,
+        "output": 45000
+      },
+      "requests": 42
+    },
+    {
+      "date": "2026-07-11",
+      "provider": "anthropic",
+      "dimensions": {
+        "description": "Claude Sonnet 4.5 Usage - Input Tokens"
+      },
+      "cost": {
+        "amount": 3.6,
+        "currency": "USD",
+        "source": "native"
+      }
+    },
+    {
+      "date": "2026-07-11",
+      "provider": "bedrock",
+      "model": "anthropic.claude-sonnet-4-5",
+      "dimensions": {
+        "region": "eu-west-2"
+      },
+      "tokens": {
+        "input": 5000,
+        "output": 2000
+      },
+      "requests": 3,
+      "cost": {
+        "amount": 0.045,
+        "currency": "USD",
+        "source": "estimated",
+        "pricing_ref": "litellm@2026-07-01:bedrock/anthropic.claude-sonnet-4-5"
+      }
+    },
+    {
+      "date": "2026-07-11",
+      "provider": "bedrock",
+      "model": "example.unpriced-model-v9",
+      "tokens": {
+        "input": 100,
+        "output": 50
+      }
+    }
+  ]
+}
