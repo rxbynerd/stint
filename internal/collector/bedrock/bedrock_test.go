@@ -9,6 +9,7 @@ package bedrock
 import (
 	"context"
 	"errors"
+	"sort"
 	"strings"
 	"testing"
 
@@ -58,6 +59,18 @@ func (f *fakeCloudWatch) ListMetrics(_ context.Context, in *cloudwatch.ListMetri
 			})
 		}
 	}
+	// f.series is a map, so the loop above yields metrics in a random
+	// order that varies between paginated calls. Sort into a stable
+	// order so the page boundaries below are consistent across the two
+	// ListMetrics calls a paginated fetch makes — otherwise the union of
+	// the pages could drop or duplicate a series.
+	sort.Slice(metrics, func(i, j int) bool {
+		mi, mj := aws.ToString(metrics[i].Dimensions[0].Value), aws.ToString(metrics[j].Dimensions[0].Value)
+		if mi != mj {
+			return mi < mj
+		}
+		return aws.ToString(metrics[i].MetricName) < aws.ToString(metrics[j].MetricName)
+	})
 
 	pages := f.listPages
 	if pages < 1 {
