@@ -1,0 +1,44 @@
+# Dependabot keeps dependencies current across the three ecosystems this
+# repository uses. Scans run daily; updates are batched into grouped PRs
+# so a day's bumps arrive as one review, not a swarm of single-dep PRs.
+#
+# Grouping is by dependency type. Go modules distinguish production from
+# development (test-only) dependencies, so each gets its own group. The
+# GitHub Actions and Docker ecosystems have no such distinction — every
+# entry is a production input — so each collapses to a single group.
+version: 2
+updates:
+  # Go modules — go.mod / go.sum.
+  - package-ecosystem: gomod
+    directory: "/"
+    schedule:
+      interval: daily
+    groups:
+      go-production:
+        dependency-type: production
+      go-development:
+        dependency-type: development
+
+  # GitHub Actions — workflows under .github/workflows. SHAs are pinned
+  # deliberately (see ci.yml); Dependabot bumps the SHA and its trailing
+  # version comment together.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: daily
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Docker — base images in any Dockerfile. No Dockerfile exists yet; the
+  # entry is a no-op until one lands, at which point scans start with no
+  # further config change.
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: daily
+    groups:
+      docker:
+        patterns:
+          - "*"
