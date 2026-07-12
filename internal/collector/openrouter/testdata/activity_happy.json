@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "date": "2026-07-05",
+      "model": "anthropic/claude-sonnet-4.5",
+      "model_permaslug": "anthropic/claude-sonnet-4.5-20250929",
+      "endpoint_id": "ep_abc123",
+      "provider_name": "Anthropic",
+      "usage": 12.345678,
+      "byok_usage_inference": 3.5,
+      "requests": 42,
+      "prompt_tokens": 100000,
+      "completion_tokens": 25000,
+      "reasoning_tokens": 5000
+    }
+  ]
+}

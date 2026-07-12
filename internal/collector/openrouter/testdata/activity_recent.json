@@ -1,0 +1,13 @@
+{
+  "data": [
+    {
+      "date": "2026-07-11",
+      "model": "anthropic/claude-sonnet-4.5",
+      "provider_name": "Anthropic",
+      "usage": 10.0,
+      "requests": 5,
+      "prompt_tokens": 10000,
+      "completion_tokens": 2000
+    }
+  ]
+}

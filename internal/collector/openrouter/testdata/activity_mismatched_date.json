@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "date": "2026-07-05",
+      "model": "anthropic/claude-sonnet-4.5",
+      "provider_name": "Anthropic",
+      "usage": 1.0,
+      "requests": 1,
+      "prompt_tokens": 100,
+      "completion_tokens": 50
+    },
+    {
+      "date": "2026-07-04",
+      "model": "anthropic/claude-sonnet-4.5",
+      "provider_name": "Anthropic",
+      "usage": 2.0,
+      "requests": 2,
+      "prompt_tokens": 200,
+      "completion_tokens": 100
+    }
+  ]
+}

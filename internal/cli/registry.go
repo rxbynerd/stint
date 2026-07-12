@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/rxbynerd/stint/internal/collector"
 	"github.com/rxbynerd/stint/internal/collector/anthropic"
@@ -11,6 +12,7 @@ import (
 	"github.com/rxbynerd/stint/internal/collector/bedrock"
 	"github.com/rxbynerd/stint/internal/collector/cerebras"
 	"github.com/rxbynerd/stint/internal/collector/openai"
+	"github.com/rxbynerd/stint/internal/collector/openrouter"
 	"github.com/rxbynerd/stint/internal/config"
 	"github.com/rxbynerd/stint/internal/pricing"
 	"github.com/rxbynerd/stint/internal/types"
@@ -51,6 +53,16 @@ func builtinRegistry(cfg *config.Config) []Entry {
 		Collector: openai.New(cfg.OpenAIAdminKey, openaiOpts...),
 		EnvVars:   []string{"STINT_OPENAI_ADMIN_KEY"},
 		Note:      "organization usage and costs APIs (admin key)",
+	})
+
+	var openrouterOpts []openrouter.Option
+	if cfg.OpenRouterBaseURL != "" {
+		openrouterOpts = append(openrouterOpts, openrouter.WithBaseURL(cfg.OpenRouterBaseURL))
+	}
+	entries = append(entries, Entry{
+		Collector: openrouter.New(cfg.OpenRouterManagementKey, cfg.OpenRouterKey, time.Now, openrouterOpts...),
+		EnvVars:   []string{"STINT_OPENROUTER_MANAGEMENT_KEY", "STINT_OPENROUTER_KEY"},
+		Note:      "daily activity rollups (30-day retention: collect daily)",
 	})
 
 	entries = append(entries, bedrockEntry(cfg))

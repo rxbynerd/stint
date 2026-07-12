@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "date": "2026-07-05",
+      "model": "openai/text-embedding-3-large",
+      "provider_name": "OpenAI",
+      "usage": 0.004512,
+      "byok_usage_inference": 0,
+      "requests": 3,
+      "prompt_tokens": 1500,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0
+    }
+  ]
+}
