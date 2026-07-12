@@ -4,11 +4,11 @@
 package main
 
 import (
-	"fmt"
+	"os"
+
+	"github.com/rxbynerd/stint/internal/cli"
 )
 
 func main() {
-	// The cobra command tree arrives with the cli package; until then the
-	// binary only identifies itself so the scaffold builds and runs.
-	fmt.Println("stint (dev)")
+	os.Exit(cli.Execute())
 }
