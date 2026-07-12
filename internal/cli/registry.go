@@ -8,6 +8,7 @@ import (
 	"github.com/rxbynerd/stint/internal/collector"
 	"github.com/rxbynerd/stint/internal/collector/azure"
 	"github.com/rxbynerd/stint/internal/collector/bedrock"
+	"github.com/rxbynerd/stint/internal/collector/cerebras"
 	"github.com/rxbynerd/stint/internal/collector/openai"
 	"github.com/rxbynerd/stint/internal/config"
 	"github.com/rxbynerd/stint/internal/pricing"
@@ -43,6 +44,12 @@ func builtinRegistry(cfg *config.Config) []Entry {
 
 	entries = append(entries, bedrockEntry(cfg))
 	entries = append(entries, azureEntry(cfg))
+
+	entries = append(entries, Entry{
+		Collector: cerebras.New(),
+		EnvVars:   []string{"STINT_CEREBRAS_KEY"},
+		Note:      "no usage or billing API; see docs/providers/cerebras.md",
+	})
 
 	return entries
 }
