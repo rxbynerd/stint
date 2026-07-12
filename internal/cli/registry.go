@@ -1,9 +1,16 @@
 package cli
 
 import (
+	"context"
+	"fmt"
+	"log/slog"
+
 	"github.com/rxbynerd/stint/internal/collector"
+	"github.com/rxbynerd/stint/internal/collector/azure"
 	"github.com/rxbynerd/stint/internal/collector/openai"
 	"github.com/rxbynerd/stint/internal/config"
+	"github.com/rxbynerd/stint/internal/pricing"
+	"github.com/rxbynerd/stint/internal/types"
 )
 
 // Entry is one provider in the registry: its collector plus the
@@ -33,5 +40,52 @@ func builtinRegistry(cfg *config.Config) []Entry {
 		Note:      "organization usage and costs APIs (admin key)",
 	})
 
+	entries = append(entries, azureEntry(cfg))
+
 	return entries
+}
+
+// azureEntry builds the Azure collector, or an unavailable stub when
+// the configuration or credential chain is not usable. Construction is
+// only attempted once the operator has configured the provider, so an
+// unconfigured machine never touches the Azure credential chain.
+func azureEntry(cfg *config.Config) Entry {
+	entry := Entry{
+		EnvVars: []string{"STINT_AZURE_SUBSCRIPTION_ID", "STINT_AZURE_RESOURCE_IDS", "STINT_AZURE_DEPLOYMENT_MODELS"},
+		Note:    "Monitor token metrics priced by table, reconciled against Cost Management",
+	}
+	if cfg.AzureSubscriptionID == "" || len(cfg.AzureResourceIDs) == 0 {
+		entry.Collector = unavailable{
+			provider: types.ProviderAzure,
+			reason:   "set STINT_AZURE_SUBSCRIPTION_ID and STINT_AZURE_RESOURCE_IDS to enable (and authenticate with az login)",
+		}
+		return entry
+	}
+	prices, err := pricing.Load(cfg.PricingFile)
+	if err != nil {
+		entry.Collector = unavailable{provider: types.ProviderAzure, reason: fmt.Sprintf("pricing table: %v", err)}
+		return entry
+	}
+	c, err := azure.NewFromDefaultCredential(cfg.AzureSubscriptionID, cfg.AzureResourceIDs, cfg.AzureDeploymentModels, prices)
+	if err != nil {
+		slog.Warn("azure collector unavailable", "err", err)
+		entry.Collector = unavailable{provider: types.ProviderAzure, reason: err.Error()}
+		return entry
+	}
+	entry.Collector = c
+	return entry
+}
+
+// unavailable is a placeholder collector for providers whose
+// construction was skipped or failed; it always reports itself
+// unavailable with the recorded reason.
+type unavailable struct {
+	provider types.Provider
+	reason   string
+}
+
+func (u unavailable) Provider() types.Provider  { return u.provider }
+func (u unavailable) Available() (bool, string) { return false, u.reason }
+func (u unavailable) Collect(context.Context, types.Day) (collector.Result, error) {
+	return collector.Result{}, fmt.Errorf("%s: %s", u.provider, u.reason)
 }
