@@ -3,7 +3,7 @@
 package bedrock
 
 // Live shape test against real CloudWatch and Cost Explorer. Run via
-// `just smoke` after `aws sso login`; requires STINT_SMOKE_BEDROCK_REGIONS
+// `just smoke` after `aws sso login`; requires STINT_BEDROCK_REGIONS
 // (comma-separated) in the environment. Asserts shape only.
 //
 // Note: each run makes one Cost Explorer request, which AWS bills at
@@ -21,9 +21,9 @@ import (
 )
 
 func TestSmoke(t *testing.T) {
-	regions := os.Getenv("STINT_SMOKE_BEDROCK_REGIONS")
+	regions := os.Getenv("STINT_BEDROCK_REGIONS")
 	if regions == "" {
-		t.Skip("STINT_SMOKE_BEDROCK_REGIONS not set")
+		t.Skip("STINT_BEDROCK_REGIONS not set")
 	}
 
 	table, err := pricing.Load("")
