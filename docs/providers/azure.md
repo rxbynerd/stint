@@ -40,9 +40,12 @@ at subscription or resource-group scope.
 - Zero cost rows produce a warning rather than an error: some
   subscriptions bill Azure OpenAI under a service name other than
   "Cognitive Services" — verify against the portal if the native total
-  stays zero while tokens flow. (Unresolved on this subscription: the
-  trailing 30 days held no Cognitive Services spend at all, so the
-  filter name is unconfirmed either way.)
+  stays zero while tokens flow. (Unresolved on this subscription:
+  live verification on 2026-07-12 queried 1 June–11 July grouped by
+  ServiceName and found only Log Analytics and Storage rows — no
+  Azure OpenAI spend at all in the window, so the filter name is
+  unconfirmed either way. Re-check once real deployment traffic
+  accrues cost.)
 - **This subscription bills in GBP.** Native cost rows carry their
   billed currency, and the collector warns that the reconciliation
   delta compares USD estimates against a non-USD native total —
