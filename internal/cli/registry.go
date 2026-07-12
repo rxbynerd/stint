@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	"github.com/rxbynerd/stint/internal/collector"
+	"github.com/rxbynerd/stint/internal/collector/anthropic"
 	"github.com/rxbynerd/stint/internal/collector/azure"
 	"github.com/rxbynerd/stint/internal/collector/bedrock"
 	"github.com/rxbynerd/stint/internal/collector/cerebras"
@@ -31,6 +32,16 @@ type Entry struct {
 // fixes the display order of `stint providers`.
 func builtinRegistry(cfg *config.Config) []Entry {
 	var entries []Entry
+
+	var anthropicOpts []anthropic.Option
+	if cfg.AnthropicBaseURL != "" {
+		anthropicOpts = append(anthropicOpts, anthropic.WithBaseURL(cfg.AnthropicBaseURL))
+	}
+	entries = append(entries, Entry{
+		Collector: anthropic.New(cfg.AnthropicAdminKey, anthropicOpts...),
+		EnvVars:   []string{"STINT_ANTHROPIC_ADMIN_KEY"},
+		Note:      "Admin API usage and cost reports (admin key)",
+	})
 
 	var openaiOpts []openai.Option
 	if cfg.OpenAIBaseURL != "" {

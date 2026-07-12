@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "starting_at": "2026-07-11T00:00:00Z",
+      "ending_at": "2026-07-12T00:00:00Z",
+      "results": [
+        {
+          "model": "claude-sonnet-4-5",
+          "workspace_id": "wrkspc_01abc",
+          "api_key_id": "apikey_01xyz",
+          "uncached_input_tokens": 100,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "cache_read_input_tokens": 0,
+          "output_tokens": 50,
+          "server_tool_use": {
+            "web_search_requests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "has_more": true,
+  "next_page": "page_cursor_abc123"
+}

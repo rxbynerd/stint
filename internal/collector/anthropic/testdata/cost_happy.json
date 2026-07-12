@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "starting_at": "2026-07-11T00:00:00Z",
+      "ending_at": "2026-07-12T00:00:00Z",
+      "results": [
+        {
+          "currency": "usd",
+          "amount": "123.789123456",
+          "workspace_id": "wrkspc_01abc",
+          "description": "Claude Sonnet 4.5 Usage - Input Tokens",
+          "cost_type": "tokens"
+        },
+        {
+          "currency": "usd",
+          "amount": "3.60",
+          "workspace_id": null,
+          "description": "Claude Opus 4.1 Usage - Output Tokens",
+          "cost_type": "tokens"
+        }
+      ]
+    }
+  ],
+  "has_more": false,
+  "next_page": null
+}
