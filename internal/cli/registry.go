@@ -2,6 +2,7 @@ package cli
 
 import (
 	"github.com/rxbynerd/stint/internal/collector"
+	"github.com/rxbynerd/stint/internal/collector/openai"
 	"github.com/rxbynerd/stint/internal/config"
 )
 
@@ -21,5 +22,16 @@ type Entry struct {
 // fixes the display order of `stint providers`.
 func builtinRegistry(cfg *config.Config) []Entry {
 	var entries []Entry
+
+	var openaiOpts []openai.Option
+	if cfg.OpenAIBaseURL != "" {
+		openaiOpts = append(openaiOpts, openai.WithBaseURL(cfg.OpenAIBaseURL))
+	}
+	entries = append(entries, Entry{
+		Collector: openai.New(cfg.OpenAIAdminKey, openaiOpts...),
+		EnvVars:   []string{"STINT_OPENAI_ADMIN_KEY"},
+		Note:      "organization usage and costs APIs (admin key)",
+	})
+
 	return entries
 }
