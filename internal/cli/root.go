@@ -102,6 +102,7 @@ func (a *App) rootCmd() *cobra.Command {
 	}
 	root.AddCommand(a.collectCmd())
 	root.AddCommand(a.providersCmd())
+	root.AddCommand(a.pricingCmd())
 	root.AddCommand(a.versionCmd())
 	return root
 }
